@@ -1,30 +1,58 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
+@TestOn('browser')
+library;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_application_1/main.dart';
+import 'package:flutter_application_1/record_storage_web.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUp(() => writeRecords('[]'));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('回収待ちの登録と完了、保管の検索と編集', (tester) async {
+    Future<void> tap(String label) async {
+      await tester.tap(find.text(label));
+      await tester.pumpAndSettle();
+    }
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
-    await tester.pump();
+    Future<void> restartApp() async {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(const MyApp());
+      await tester.pumpAndSettle();
+    }
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    await restartApp();
+    await tap('回収待ち 0件');
+    await tap('登録');
+    await tap('渡した');
+    await tester.enterText(find.byType(TextFormField).at(0), '充電器');
+    await tester.enterText(find.byType(TextFormField).at(1), '友人');
+    await tap('保存');
+    expect(find.text('渡した · 友人'), findsOneWidget);
+
+    await restartApp();
+    await tap('回収待ち 1件');
+    await tap('充電器');
+    await tap('回収した');
+    expect(find.text('回収待ちの物はありません'), findsOneWidget);
+
+    await restartApp();
+    expect(find.text('回収待ち 0件'), findsOneWidget);
+    await tap('保管');
+    await tap('登録');
+    await tester.enterText(find.byType(TextFormField).at(0), '保証書');
+    await tester.enterText(find.byType(TextFormField).at(1), '机の右');
+    await tap('保存');
+
+    await restartApp();
+    await tap('保管');
+    await tester.enterText(find.byType(TextField), '保証');
+    await tester.pumpAndSettle();
+    expect(find.text('机の右'), findsOneWidget);
+    await tap('保証書');
+    await tester.enterText(find.byType(TextFormField).at(1), '机の左');
+    await tap('保存');
+    expect(find.text('机の左'), findsOneWidget);
   });
 }
