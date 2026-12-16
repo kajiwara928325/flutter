@@ -226,7 +226,9 @@ class _ItemListPageState extends State<ItemListPage> {
   Widget build(BuildContext context) {
     final items = widget.items().where((item) {
       if (widget.storage) {
-        return item.kind == null && item.name.toLowerCase().contains(_query);
+        return item.kind == null &&
+            (item.name.toLowerCase().contains(_query) ||
+                item.place.toLowerCase().contains(_query));
       }
       return item.kind != null && item.recoveredAt == null;
     }).toList();
@@ -242,7 +244,7 @@ class _ItemListPageState extends State<ItemListPage> {
               if (widget.storage)
                 TextField(
                   decoration: const InputDecoration(
-                    labelText: '物の名前で検索',
+                    labelText: '物の名前・保管場所で検索',
                     prefixIcon: Icon(Icons.search),
                   ),
                   onChanged: (value) {
